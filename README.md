@@ -88,12 +88,12 @@ git init
 git add .
 git commit -m "feat: PWA geolocalización consciente con geo-helper"
 git branch -M main
-git remote add origin https://github.com/TU_USUARIO/TU_REPO.git
+git remote add origin https://github.com/IgnacioValera/georeport-pwa.git
 git push -u origin main
 ```
 
 En GitHub: **Settings → Pages → Build and deployment → Deploy from a branch → main / root → Save**.
-El enlace público será `https://TU_USUARIO.github.io/TU_REPO/`.
+En este caso el enlace público quedó en `https://ignaciovalera.github.io/georeport-pwa/`.
 
 > Después de **cualquier cambio**, sube `VERSION_CACHE` en `sw.js` (`georeport-v1` → `georeport-v2`) y haz *Update on reload* en DevTools → Application → Service Workers.
 
@@ -119,5 +119,5 @@ Select-String -Path *.js,sw.js -Pattern "async (function|\()|await [a-zA-Z_]"
 
 ## Entregable
 
-- Enlace público: `https://TU_USUARIO.github.io/TU_REPO/`
-- Repositorio: `https://github.com/TU_USUARIO/TU_REPO`
+- Enlace público: **https://ignaciovalera.github.io/georeport-pwa/**
+- Repositorio: **https://github.com/IgnacioValera/georeport-pwa**
