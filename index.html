@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="PWA de geolocalización consciente y reutilizable con patrón de pre-permiso y Plan B manual.">
+  <title>GeoReport · Ubicación consciente</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="contenedor cabecera-inner">
+      <div>
+        <p class="eyebrow">PWA · Tema 6.3</p>
+        <h1>GeoReport</h1>
+        <p class="bajada">Adjunta tu ubicación al reporte técnico de forma consciente, reutilizable y con degradación elegante.</p>
+      </div>
+      <button id="btn-instalar" type="button" class="btn btn-secundario" hidden>Instalar PWA</button>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <section class="tarjeta" aria-labelledby="titulo-reporte">
+      <h2 id="titulo-reporte">Reporte técnico · Adjuntar ubicación</h2>
+      <p class="texto-suave">
+        Necesitamos tu ubicación aproximada para adjuntar las coordenadas al reporte y calcular la sucursal más cercana.
+        Pediremos permiso solo cuando tú lo decidas.
+      </p>
+
+      <p id="estado" class="estado estado-info" role="status" aria-live="polite">
+        Listo para comenzar.
+      </p>
+
+      <div class="controles">
+        <label class="interruptor">
+          <input id="chk-alta-precision" type="checkbox" checked>
+          <span>Alta precisión (GPS)</span>
+        </label>
+        <button id="btn-adjuntar" type="button" class="btn btn-primario">Adjuntar mi ubicación</button>
+      </div>
+
+      <p id="nota-plataforma" class="nota-plataforma"></p>
+    </section>
+
+    <!-- PASO 2: tarjeta de pre-permiso (UX no invasiva) -->
+    <section id="tarjeta-prepermiso" class="tarjeta tarjeta-aviso" hidden aria-labelledby="titulo-prepermiso">
+      <h2 id="titulo-prepermiso">¿Compartimos tu ubicación?</h2>
+      <p>
+        Solo la usaremos para <strong>adjuntar las coordenadas al reporte técnico</strong> y calcular la sucursal más cercana.
+        No se solicita al abrir la app ni se guarda en un servidor.
+      </p>
+      <p id="detalle-permiso" class="texto-suave"></p>
+      <div class="acciones">
+        <button id="btn-confirmar-ubicacion" type="button" class="btn btn-primario">Compartir mi ubicación</button>
+        <button id="btn-cancelar-prepermiso" type="button" class="btn btn-secundario">Ahora no</button>
+      </div>
+    </section>
+
+    <!-- PLAN B: selector manual si permiso denegado, error o TIMEOUT -->
+    <section id="panel-manual" class="tarjeta tarjeta-plan-b" hidden aria-labelledby="titulo-manual">
+      <h2 id="titulo-manual">Plan B · Selecciona tu zona</h2>
+      <p id="motivo-fallo" class="texto-suave"></p>
+      <div class="campo">
+        <label for="sel-zona">Zona o sucursal</label>
+        <select id="sel-zona">
+          <option value="">Selecciona una opción…</option>
+          <option value="suc-central">Sucursal Centro — Ciudad de México</option>
+          <option value="suc-norte">Sucursal Norte — Guadalajara</option>
+          <option value="suc-sur">Sucursal Sur — Monterrey</option>
+          <option value="otra">Otra zona (capturar dirección)</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="inp-direccion">Dirección o punto de referencia (opcional)</label>
+        <input id="inp-direccion" type="text" placeholder="Ej. Av. Reforma 222, col. Juárez" autocomplete="off">
+      </div>
+      <p id="validacion-manual" class="validacion" role="alert"></p>
+      <button id="btn-usar-zona-manual" type="button" class="btn btn-primario">Usar zona manual</button>
+      <p class="texto-suave">
+        Para volver a pedir la ubicación: Chrome/Edge → ícono de candado en la barra de direcciones → Permisos → Ubicación.
+        En iPhone, revisa por separado Safari y la PWA instalada en la pantalla de inicio (Ajustes → Privacidad y seguridad → Servicios de ubicación).
+      </p>
+    </section>
+
+    <!-- RESULTADO: precisión, coordenadas y metadatos -->
+    <section id="resultado" class="tarjeta tarjeta-resultado" hidden aria-labelledby="titulo-resultado">
+      <h2 id="titulo-resultado">Ubicación adjuntada</h2>
+      <p><span id="badge-precision" class="chip precision-desconocida">Precisión desconocida</span></p>
+      <dl class="datos">
+        <div><dt>Coordenadas (WGS84)</dt><dd id="latitud">—</dd></div>
+        <div><dt>Margen de error (accuracy)</dt><dd id="precision">—</dd></div>
+        <div><dt>Etiqueta de señal</dt><dd id="etiqueta-precision">—</dd></div>
+        <div><dt>Altitud</dt><dd id="altitud">—</dd></div>
+        <div><dt>Rumbo</dt><dd id="rumbo">—</dd></div>
+        <div><dt>Velocidad</dt><dd id="velocidad">—</dd></div>
+        <div><dt>Fecha y hora (ISO)</dt><dd id="fecha-hora">—</dd></div>
+        <div><dt>Origen del dato</dt><dd id="origen-datos">—</dd></div>
+      </dl>
+      <a id="enlace-mapa" class="enlace" href="#" target="_blank" rel="noopener noreferrer" hidden>Ver coordenadas en el mapa ↗</a>
+    </section>
+
+    <section class="tarjeta tarjeta-sistema" aria-labelledby="titulo-sistema">
+      <h2 id="titulo-sistema">Estado de la PWA</h2>
+      <p id="info-sw" class="texto-suave">Registrando Service Worker…</p>
+      <p class="texto-suave">
+        Recursos precacheados: <code>./</code>, <code>./index.html</code>, <code>./css/styles.css</code>,
+        <code>./geo-helper.js</code>, <code>./app.js</code>, <code>./manifest.json</code> e iconos.
+      </p>
+    </section>
+  </main>
+
+  <footer class="pie contenedor">
+    <p>Vanilla JS · Sin async/await · Rutas relativas · HTTPS en GitHub Pages</p>
+  </footer>
+
+  <!-- ORDEN OBLIGATORIO: helper primero, app después -->
+  <script src="./geo-helper.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
